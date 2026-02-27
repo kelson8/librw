@@ -1389,7 +1389,6 @@ endUpdate(Camera *cam)
 	ImGuiFunctions imGuiFunctions = ImGuiFunctions();
 	ImGuiMenus imGuiMenus = ImGuiMenus();
 	ImGuiSetup imGuiSetup = ImGuiSetup();
-	ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
 	//if(imGuiFunctions.ImGuiActive) 
 		//imGuiSetup.ImGuiPlayingGameLoop();
@@ -1426,7 +1425,7 @@ endUpdate(Camera *cam)
 
 		// This toggles ImGui!!
 		// Moved this into its own method
-		imGuiMenus.MainMenu(clear_color);
+		imGuiMenus.MainMenu();
 
 		// ImGui Rendering, end frames.
 		ImGui::EndFrame();
@@ -1439,15 +1438,7 @@ endUpdate(Camera *cam)
 		int display_w, display_h;
 		glfwGetFramebufferSize(glGlobals.window, &display_w, &display_h);
 		glViewport(0, 0, display_w, display_h);
-		// This will probably break the game.
-		//glClearColor(clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w);
-		
-		//glClear(GL_COLOR_BUFFER_BIT);
-
-		// Seems to work best like this, I don't think the commented out options are needed.
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-		// This is already being done
-		//glfwSwapBuffers(glGlobals.window);
 	}
 #endif // RW_GL3 && _IMGUI_TEST
 
