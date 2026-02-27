@@ -18,6 +18,18 @@
 
 #define PLUGIN_ID 0
 
+#define _IMGUI_TEST
+#ifdef _IMGUI_TEST
+#include "imgui.h"
+#include "imgui_functions.h"
+#include "imgui_setup.h"
+#include "imgui_main_menu.h"
+
+// OpenGL/GLFW
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl3.h"
+#endif
+
 namespace rw {
 namespace gl3 {
 
@@ -1361,9 +1373,86 @@ beginUpdate(Camera *cam)
 	setViewport(cam->frameBuffer);
 }
 
+/**
+ * @brief Render ImGui
+ */
+static void
+renderImGui()
+{
+
+}
+
 static void
 endUpdate(Camera *cam)
 {
+#ifdef _IMGUI_TEST
+	ImGuiFunctions imGuiFunctions = ImGuiFunctions();
+	ImGuiMenus imGuiMenus = ImGuiMenus();
+	ImGuiSetup imGuiSetup = ImGuiSetup();
+	ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
+
+	//if(imGuiFunctions.ImGuiActive) 
+		//imGuiSetup.ImGuiPlayingGameLoop();
+
+	// TODO Implement for D3D9 support.
+#if defined(RW_GL3) && defined(_IMGUI_TEST)
+	glfwPollEvents();
+
+	if(glfwGetWindowAttrib(glGlobals.window, GLFW_ICONIFIED) != 0) { 
+		ImGui_ImplGlfw_Sleep(10); 
+	}
+
+	if(imGuiFunctions.ImGuiActive) {
+#ifdef _WIN32
+		// ClipCursor(NULL);
+#endif // _WIN32
+
+		// Frames
+		ImGui_ImplOpenGL3_NewFrame();
+		ImGui_ImplGlfw_NewFrame();
+		ImGui::NewFrame();
+
+		ImGuiIO &io = ImGui::GetIO();
+		// I got the mouse movement working!!
+		// This now works!
+		// Hmm, can I try this in the game loop now?
+		glfwSetCursorPos(glGlobals.window, io.MousePos.x, io.MousePos.y);
+
+		// Update mouse button state
+		// io.MouseDown[0] = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+		// io.MouseDown[1] = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
+		// Draw the cursor to the screen
+		io.MouseDrawCursor = true;
+
+		// This toggles ImGui!!
+		// Moved this into its own method
+		imGuiMenus.MainMenu(clear_color);
+
+		// ImGui Rendering, end frames.
+		ImGui::EndFrame();
+
+		//
+
+		// Rendering
+		ImGui::Render();
+
+		int display_w, display_h;
+		glfwGetFramebufferSize(glGlobals.window, &display_w, &display_h);
+		glViewport(0, 0, display_w, display_h);
+		// This will probably break the game.
+		//glClearColor(clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w);
+		
+		//glClear(GL_COLOR_BUFFER_BIT);
+
+		// Seems to work best like this, I don't think the commented out options are needed.
+		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+		// This is already being done
+		//glfwSwapBuffers(glGlobals.window);
+	}
+#endif // RW_GL3 && _IMGUI_TEST
+
+#endif // _IMGUI_TEST
+
 }
 
 static void
